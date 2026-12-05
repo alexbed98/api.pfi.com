@@ -8,6 +8,8 @@ import { UPLOAD_LIMIT, UPLOAD_ALLOWED_TYPES } from '#configs/constants.js';
 import { FOLDERS } from '#configs/folders.js';
 import Validator from '../utils/validator.js';
 import { VALIDATOR_TYPES } from '../configs/constants.js';
+import Redis from '#utils/redis.js';
+import { REDIS_KEYS } from '#configs';
 
 const ItemController = {
 
@@ -42,11 +44,27 @@ const ItemController = {
 
                     return false;
                 }
-            } 
+            }
 
-            const item = await ItemModel.selectAll(filterData, sortData);
+            const keyWithSort = REDIS_KEYS.ITEMS.name + '_' + Object.entries(sortData).map(([key, val]) => `${key}-${val}`).join("_");
 
-            ResponseManager.send(req, res, 200, ItemView.collection(item));
+            let items = undefined;
+
+            const exists = await Redis.exists(keyWithSort);
+
+            if (exists) {
+
+                const jsonString = await Redis.get(keyWithSort);
+                items = JSON.parse(jsonString);
+
+            } else {
+
+                items = await ItemModel.selectAll(filterData, sortData);
+                await Redis.setEx(keyWithSort, JSON.stringify(items), REDIS_KEYS.ITEMS.expire);
+
+            }
+
+            ResponseManager.send(req, res, 200, ItemView.collection(items));
             return true;
 
             // ResponseManager.problem(req, res, PROBLEMS.SERVICE_UNAVAILABLE, 'Service Unavailable');

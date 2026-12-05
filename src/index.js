@@ -7,6 +7,7 @@ import authorizeUser from '#middlewares/authorize-user.js';
 import handleCORS from '#middlewares/handle-cors.js';
 import { middlewarePipeline } from '#utils';
 import validateJWTCookie from '#middlewares/validate-jwt-cookie.js'
+import Redis from '#utils/redis.js';
 
 
 const PORT = 3010;
@@ -33,7 +34,9 @@ server.on('request', async (req, res) => {
                 validateJWTCookie,
                 authorizeUser,
             ]
-        )) return;        
+        )) return;
+
+        await Redis.connect();
           
         if (!await res.locals.route.handler(req, res)) return;                      
 

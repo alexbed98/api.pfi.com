@@ -25,6 +25,7 @@
     "busboy": "^1.6.0",
     "file-type": "^22.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mariadb": "^3.5.5"
+    "mariadb": "^3.5.5",
+    "redis": "^6.4.0"
   }
 }

@@ -35,8 +35,12 @@ export const JWT_COOKIE_PARAMS = Object.freeze({
 });
 
 export const REDIS_KEYS = Object.freeze({
-    PRODUCTS: {
-        name : 'products',
+    ITEMS: {
+        name : 'item',
         expire: 10
     },
+    ORDERS: {
+        name : 'order',
+        expire: 10
+    }
 });

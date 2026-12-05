@@ -3,6 +3,8 @@ import { ErrorTypes } from '#utils/error-types.js';
 import OrderModel from '#mvc-models/order-model.js';
 import OrderView from '#mvc-views/order-view.js';
 import parseBody from '#utils/parse-body.js';
+import Redis from '#utils/redis.js';
+import { REDIS_KEYS } from '#configs';
 
 const OrderController = {
 
@@ -25,7 +27,23 @@ const OrderController = {
                 sortData = { time: 'desc' };
             }
 
-            const orders = await OrderModel.selectAll(sortData);
+            const keyWithSort = REDIS_KEYS.ORDERS.name + '_' + Object.entries(sortData).map(([key, val]) => `${key}-${val}`).join("_");
+
+            let orders = undefined;
+
+            const exists = await Redis.exists(keyWithSort);
+
+            if (exists) {
+
+                const jsonString = await Redis.get(keyWithSort);
+                orders = JSON.parse(jsonString);
+
+            } else {
+
+                orders = await OrderModel.selectAll(sortData);
+                await Redis.setEx(keyWithSort, JSON.stringify(orders), REDIS_KEYS.ORDERS.expire);
+
+            }
 
             ResponseManager.send(req, res, 200, OrderView.collection(orders));
 
