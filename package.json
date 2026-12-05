@@ -1,0 +1,30 @@
+{
+  "name": "api.pfi.com",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "dev": "node --env-file=.env --watch src/index.js"
+  },
+  "imports": {
+    "#mvc-controllers/*": "./src/mvc-controllers/*",
+    "#mvc-models/*": "./src/mvc-models/*",
+    "#middlewares/*": "./src/middlewares/*",
+    "#mvc-routes/*": "./src/mvc-routes/*",
+    "#mvc-views/*": "./src/mvc-views/*",
+    "#services/*": "./src/services/*",
+    "#utils": "./src/utils/index.js",
+    "#utils/*": "./src/utils/*",
+    "#infrastructure/*": "./src/infrastructure/*",
+    "#configs": "./src/configs/index.js",
+    "#configs/*": "./src/configs/*"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "busboy": "^1.6.0",
+    "file-type": "^22.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mariadb": "^3.5.5"
+  }
+}
